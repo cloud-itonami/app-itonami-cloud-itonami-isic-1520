@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-1520
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.footwearplantoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-1520")
+  (:iri-base "https://itonami.cloud/ns/footwear-plant-operations#")
+
+  (class :footwear-plant-operations/ProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:footwear-plant-operations/DomainGovernedArtifact])
+    (:primary-key :footwear-plant-operations/batchId)
+    (:required [:footwear-plant-operations/batchId :footwear-plant-operations/phase :footwear-plant-operations/outputCount :footwear-plant-operations/qualityGrade :footwear-plant-operations/defectRate :footwear-plant-operations/loggedAt])
+    (:invariant "Every ActionType must have effect :propose; no action may directly mutate physical equipment or external systems.")
+    (:meaning "Governance invariant ensuring all actions produce proposals only, never direct equipment or system commands."))
+
+  (class :footwear-plant-operations/EquipmentMaintenance
+    (:extends [:kotoba/Resource])
+    (:implements [:footwear-plant-operations/DomainGovernedArtifact])
+    (:primary-key :footwear-plant-operations/maintenanceId)
+    (:required [:footwear-plant-operations/maintenanceId :footwear-plant-operations/equipmentType :footwear-plant-operations/scheduledDate :footwear-plant-operations/estimatedDurationHours :footwear-plant-operations/isApproved])
+    (:invariant "AuditLedgerEntry records are append-only; once written, entries cannot be modified or deleted.")
+    (:meaning "Audit trail invariant guaranteeing immutability of governance decision records."))
+
+  (class :footwear-plant-operations/QualityConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:footwear-plant-operations/DomainGovernedArtifact])
+    (:primary-key :footwear-plant-operations/concernId)
+    (:required [:footwear-plant-operations/concernId :footwear-plant-operations/concernCategory :footwear-plant-operations/severity :footwear-plant-operations/description :footwear-plant-operations/flaggedAt :footwear-plant-operations/isResolved :footwear-plant-operations/batchId])
+    (:invariant "Every proposal must pass all ten governor checks before reaching the operator for approval.")
+    (:meaning "Validation invariant ensuring the governor evaluates all proposals against defined hard constraints before approval."))
+
+  (class :footwear-plant-operations/ShipmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:footwear-plant-operations/DomainGovernedArtifact])
+    (:primary-key :footwear-plant-operations/shipmentId)
+    (:required [:footwear-plant-operations/shipmentId :footwear-plant-operations/destinationRegion :footwear-plant-operations/quantity :footwear-plant-operations/estimatedShipDate :footwear-plant-operations/isDispatched :footwear-plant-operations/batchId])
+    (:invariant "Only PlantOperator instances with isActive=true and certificationLevel in [advanced, master] may approve ledger entries.")
+    (:meaning "Human-in-the-loop invariant ensuring only qualified operators can approve or reject proposals."))
+
+  (class :footwear-plant-operations/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:footwear-plant-operations/DomainGovernedArtifact])
+    (:primary-key :footwear-plant-operations/entryId)
+    (:required [:footwear-plant-operations/entryId :footwear-plant-operations/actionType :footwear-plant-operations/proposedBy :footwear-plant-operations/governorVerdict :footwear-plant-operations/recordedAt :footwear-plant-operations/maintenanceId :footwear-plant-operations/operatorId :footwear-plant-operations/concernId])
+    (:invariant "Every ShipmentOrder must trace back through ProductionBatch to QualityConcern records, ensuring full materials traceability.")
+    (:meaning "Materials and labor traceability invariant linking production output to concerns and shipments."))
+
+  (class :footwear-plant-operations/PlantOperator
+    (:extends [:kotoba/Resource])
+    (:implements [:footwear-plant-operations/DomainGovernedArtifact])
+    (:primary-key :footwear-plant-operations/operatorId)
+    (:required [:footwear-plant-operations/operatorId :footwear-plant-operations/displayName :footwear-plant-operations/certificationLevel :footwear-plant-operations/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A qualified human operator responsible for reviewing and approving footwear plant operations proposals."))
+
+  (relation :footwear-plant-operations/batchConcerns
+    (:from :footwear-plant-operations/ProductionBatch)
+    (:to :footwear-plant-operations/QualityConcern)
+    (:foreign-key :footwear-plant-operations/batchId))
+
+  (relation :footwear-plant-operations/batchShipment
+    (:from :footwear-plant-operations/ProductionBatch)
+    (:to :footwear-plant-operations/ShipmentOrder)
+    (:foreign-key :footwear-plant-operations/batchId))
+
+  (relation :footwear-plant-operations/maintenanceLedger
+    (:from :footwear-plant-operations/EquipmentMaintenance)
+    (:to :footwear-plant-operations/AuditLedgerEntry)
+    (:foreign-key :footwear-plant-operations/maintenanceId))
+
+  (relation :footwear-plant-operations/operatorApproves
+    (:from :footwear-plant-operations/PlantOperator)
+    (:to :footwear-plant-operations/AuditLedgerEntry)
+    (:foreign-key :footwear-plant-operations/operatorId))
+
+  (relation :footwear-plant-operations/concernLedger
+    (:from :footwear-plant-operations/QualityConcern)
+    (:to :footwear-plant-operations/AuditLedgerEntry)
+    (:foreign-key :footwear-plant-operations/concernId))
+
+  (action :footwear-plant-operations/log-production-batch
+    (:target :footwear-plant-operations/ProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log a new footwear production batch with cutting, lasting, or assembly output and quality grade data."))
+
+  (action :footwear-plant-operations/schedule-maintenance
+    (:target :footwear-plant-operations/EquipmentMaintenance)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Propose a maintenance schedule for cutting, sewing, or molding equipment."))
+
+  (action :footwear-plant-operations/flag-quality-concern
+    (:target :footwear-plant-operations/QualityConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Surface a materials-defect, labor-safety, or labeling-compliance concern for operator review."))
+
+  (action :footwear-plant-operations/coordinate-shipment
+    (:target :footwear-plant-operations/ShipmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Propose an outbound footwear shipment linking production output to a destination."))
+
+  (action :footwear-plant-operations/approve-ledger-entry
+    (:target :footwear-plant-operations/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approve or reject a governance proposal recorded in the audit ledger."))
+
+  (action :footwear-plant-operations/resolve-concern
+    (:target :footwear-plant-operations/QualityConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a flagged quality concern as resolved after corrective action."))
+
+)
