@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProductionBatch } from './ProductionBatch.js';
-import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
+import type { Isic1520ConceptNode } from './Isic1520ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,46 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace QualityConcern {
+export namespace Isic1520CrosswalkEdge {
   export type PropertyKeys =
-    | 'batchId'
-    | 'concernCategory'
-    | 'concernId'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'description'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
-    | 'flaggedAt'
     | 'governanceStatus'
-    | 'isResolved'
-    | 'severity'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ledgerEntries: AuditLedgerEntry.ObjectSet;
-    readonly sourceBatch: $SingleLinkAccessor<ProductionBatch>;
+    readonly sourceConcept: $SingleLinkAccessor<Isic1520ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BatchId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly batchId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConcernCategory'
+     *   display name: 'ConceptNodeId'
      */
-    readonly concernCategory: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ConcernId'
-     */
-    readonly concernId: $PropType['string'];
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,9 +58,9 @@ export namespace QualityConcern {
     /**
      *   property status: active
      *
-     *   display name: 'Description'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly description: $PropType['string'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -83,27 +76,39 @@ export namespace QualityConcern {
     /**
      *   property status: active
      *
-     *   display name: 'FlaggedAt'
-     */
-    readonly flaggedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsResolved'
+     *   display name: 'MappingRelation'
      */
-    readonly isResolved: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly severity: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetConceptCode'
+     */
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -119,35 +124,35 @@ export namespace QualityConcern {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<QualityConcern, QualityConcern.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic1520CrosswalkEdge, Isic1520CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof QualityConcern.Props = keyof QualityConcern.Props,
-  > = $Osdk.Instance<QualityConcern, OPTIONS, K>;
+    K extends keyof Isic1520CrosswalkEdge.Props = keyof Isic1520CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isic1520CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof QualityConcern.Props = keyof QualityConcern.Props,
+    K extends keyof Isic1520CrosswalkEdge.Props = keyof Isic1520CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface QualityConcern extends $ObjectTypeDefinition {
+export interface Isic1520CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'QualityConcern';
-  primaryKeyApiName: 'concernId';
+  apiName: 'Isic1520CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: QualityConcern.ObjectSet;
-    props: QualityConcern.Props;
-    linksType: QualityConcern.Links;
-    strictProps: QualityConcern.StrictProps;
-    requiredProps: 'concernId';
-    apiName: 'QualityConcern';
-    description: 'A flagged concern regarding materials defects, labor safety, or labeling compliance.';
-    displayName: 'Quality Concern Flag';
+    objectSet: Isic1520CrosswalkEdge.ObjectSet;
+    props: Isic1520CrosswalkEdge.Props;
+    linksType: Isic1520CrosswalkEdge.Links;
+    strictProps: Isic1520CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isic1520CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISIC-1520 concepts to external registries.';
+    displayName: 'ISIC-1520 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,37 +160,30 @@ export interface QualityConcern extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ledgerEntries: $ObjectMetadata.Link<AuditLedgerEntry, true>;
-      sourceBatch: $ObjectMetadata.Link<ProductionBatch, false>;
+      sourceConcept: $ObjectMetadata.Link<Isic1520ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'concernId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BatchId'
+       *   display name: 'CanonicalTargetId'
        */
-      batchId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConcernCategory'
+       *   display name: 'ConceptNodeId'
        */
-      concernCategory: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ConcernId'
-       */
-      concernId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,9 +193,9 @@ export interface QualityConcern extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Description'
+       *   display name: 'CrosswalkEdgeId'
        */
-      description: $PropertyDef<'string', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +211,39 @@ export interface QualityConcern extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FlaggedAt'
-       */
-      flaggedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsResolved'
+       *   display name: 'MappingRelation'
        */
-      isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'OntologyVerificationState'
        */
-      severity: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetConceptCode'
+       */
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,21 +257,21 @@ export interface QualityConcern extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.QualityConcern';
+    rid: 'ri.Isic1520CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'concernId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const QualityConcern = {
+export const Isic1520CrosswalkEdge = {
   type: 'object',
-  apiName: 'QualityConcern',
+  apiName: 'Isic1520CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'concernId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.QualityConcern',
+    rid: 'ri.Isic1520CrosswalkEdge',
   },
-} satisfies QualityConcern & { internalDoNotUseMetadata: { rid: string } } as QualityConcern;
+} satisfies Isic1520CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isic1520CrosswalkEdge;
